@@ -4,6 +4,9 @@
 
 MIRROR_BACKUP_DESTINATION="."
 MIRROR_BACKUP_SOURCE="$1"
+# Space-separated container name globs to skip when stopping/starting Docker
+# (e.g. "Wolf-UI* WolfXFCE*"). Ephemeral --rm sessions match here.
+MIRROR_BACKUP_IGNORE_CONTAINERS="${MIRROR_BACKUP_IGNORE_CONTAINERS:-}"
 
 function usage()
 {
@@ -119,16 +122,24 @@ if [ ! "$(ls -A "$MIRROR_BACKUP_SOURCE")" ]; then
     error_exit "Backup path $MIRROR_BACKUP_SOURCE empty."
 fi
 
-# Check if Docker exists and get list of running containers
+# Collect running container IDs to stop/start around the backup.
+# Names matching globs in MIRROR_BACKUP_IGNORE_CONTAINERS (space-separated)
+# are skipped — e.g. ephemeral Wolf sessions that vanish on stop (--rm).
 docker_found=0
+running_containers=()
 if command -v docker &> /dev/null; then
     info "Docker found of system. Getting list of running containers"
-    mapfile -t running_containers < <(docker ps -q)
+    while read -r id name; do
+        for pat in $MIRROR_BACKUP_IGNORE_CONTAINERS; do
+            [[ "$name" == $pat ]] && continue 2
+        done
+        running_containers+=("$id")
+    done < <(docker ps --format '{{.ID}} {{.Names}}')
+
     if [ ${#running_containers[@]} -ne 0 ]; then
         docker_found=1
     else
         info "No containers running"
-        docker_found=0
     fi
 else
     info "Docker not found on system."
