@@ -16,8 +16,10 @@ services:
       WOLF_DEFAULT_RUN_UID: ${TESSERACT_UID}
       WOLF_DEFAULT_RUN_GID: ${TESSERACT_GID}
       WOLF_RENDER_NODE: /dev/dri/renderD129
+      XDG_RUNTIME_DIR: /run/user/wolf
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /dev:/dev:rw
       - /run/udev:/run/udev:rw
       - "${TESSERACT_APPDATA_PATH}/wolf_data:/etc/wolf"
+      - /run/user/wolf:/run/user/wolf
