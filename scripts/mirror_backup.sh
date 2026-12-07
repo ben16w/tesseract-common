@@ -131,6 +131,7 @@ if command -v docker &> /dev/null; then
     info "Docker found of system. Getting list of running containers"
     while read -r id name; do
         for pat in $MIRROR_BACKUP_IGNORE_CONTAINERS; do
+            # shellcheck disable=SC2254 # intentional glob match
             case "$name" in $pat) continue 2;; esac
         done
         running_containers+=("$id")
