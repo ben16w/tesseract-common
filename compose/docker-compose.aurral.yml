@@ -1,0 +1,39 @@
+---
+
+services:
+  aurral:
+    image: ghcr.io/lklynet/aurral:latest
+    container_name: aurral
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      PUID: "${TESSERACT_UID}"
+      PGID: "${TESSERACT_GID}"
+      TZ: "${TESSERACT_TZ}"
+      LIBRARY_FOLDER: "/music"
+    volumes:
+      - "${TESSERACT_APPDATA_PATH}/aurral_config:/config"
+      - "${TESSERACT_DATA_PATH}/Music:/music"
+      - deemix_downloads:/downloads
+
+  deemix:
+    image: ghcr.io/bambanah/deemix:latest
+    container_name: deemix
+    restart: always
+    ports:
+      - "6595:6595"
+    environment:
+      PUID: "${TESSERACT_UID}"
+      PGID: "${TESSERACT_GID}"
+      TZ: "${TESSERACT_TZ}"
+      DEEMIX_SINGLE_USER: "true"
+      DEEMIX_DATA_DIR: "/config"
+      DEEMIX_MUSIC_DIR: "/downloads"
+      DISABLE_OWNERSHIP_CHECK_MUSIC: "true"
+    volumes:
+      - "${TESSERACT_APPDATA_PATH}/deemix_config:/config"
+      - deemix_downloads:/downloads
+
+volumes:
+  deemix_downloads:
