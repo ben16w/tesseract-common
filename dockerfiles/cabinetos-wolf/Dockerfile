@@ -29,6 +29,7 @@ RUN dnf install -y \
       libcurl json-c libarchive \
       zlib-ng-compat libzip alsa-lib systemd-libs pipewire-libs \
       google-noto-sans-fonts google-noto-sans-cjk-fonts \
+      plutovg plutosvg libpcap libshaderc \
       iproute \
     && dnf clean all
 
